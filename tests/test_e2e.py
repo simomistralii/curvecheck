@@ -267,3 +267,26 @@ def test_a_reader_closing_the_pipe_early_is_not_an_error(outside: Path) -> None:
     process.stderr.close()
     assert "Traceback" not in stderr and "BrokenPipeError" not in stderr
     assert process.returncode == 0
+
+
+def test_a_pipe_closed_before_a_short_output_is_flushed_is_not_an_error(outside: Path) -> None:
+    # The window CI hit: the whole output fits in stdout's buffer, so nothing is
+    # written until it is flushed, and by then the reader is gone. A pipe whose
+    # read end is closed before the process starts reproduces it every time.
+    read_end, write_end = os.pipe()
+    os.close(read_end)
+    try:
+        result = subprocess.run(
+            [sys.executable, "-I", "-m", "curvecheck", "curves"],
+            cwd=outside,
+            env=_env(),
+            stdout=write_end,
+            stderr=subprocess.PIPE,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+    finally:
+        os.close(write_end)
+    assert "BrokenPipeError" not in result.stderr, result.stderr
+    assert result.returncode == 0

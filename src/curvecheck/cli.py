@@ -159,13 +159,21 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     try:
-        return _main(argv)
+        code = _main(argv)
+        # Flush here, inside the handler: with stdout on a pipe the text is still
+        # buffered when _main returns, and a reader that has gone away would
+        # otherwise surface as "Exception ignored ... BrokenPipeError" at exit.
+        sys.stdout.flush()
+        return code
     except BrokenPipeError:
         # `curvecheck report | head` closes the pipe early; that is the reader's
         # choice, not an error. Point stdout at devnull so the interpreter's
         # final flush does not raise a second time.
         devnull = os.open(os.devnull, os.O_WRONLY)
-        os.dup2(devnull, sys.stdout.fileno())
+        try:
+            os.dup2(devnull, sys.stdout.fileno())
+        finally:
+            os.close(devnull)
         return 0
 
 
