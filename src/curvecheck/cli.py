@@ -1,0 +1,173 @@
+"""The command line: one command per question, and a selftest that answers none of them.
+
+    curvecheck report                 the whole evaluation, text
+    curvecheck report --json          the same, as data
+    curvecheck curve P-521            one curve in full
+    curvecheck seed P-521             the seed derivation, step by step
+    curvecheck cost P-521             what the best known attack costs
+    curvecheck claim                  the P-521 claim, statement by statement
+    curvecheck errata                 defects in FIPS 186-5 and SP 800-186
+    curvecheck bound P-521            what an m-outcome observation can reveal
+    curvecheck selftest               published answers, checked offline
+    curvecheck sources                every cited source, with its URL
+
+Everything is offline. Nothing here needs a network, a node or a key.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+from . import bounds, claims, curves, ecdlp, report, seed, selftest, sources, standards
+
+
+def _print_curves() -> int:
+    print("curve        shape               field  subgroup  cofactor  standard")
+    for name in curves.ORDER:
+        curve = curves.resolve(name)
+        print(
+            f"{curve.name:<12} {curve.shape:<19} {curve.field_bits:>5} {curve.order_bits:>9} "
+            f"{curve.h:>9}  {curve.standard}"
+        )
+    return 0
+
+
+def _print_report(names: list[str], as_json: bool) -> int:
+    built = report.build(names or None)
+    if as_json:
+        print(json.dumps(built.to_dict(), indent=2, sort_keys=False))
+    else:
+        print(built.format())
+    return 0
+
+
+def _print_curve(name: str, as_json: bool) -> int:
+    built = report.build([name]).verdicts[0]
+    if as_json:
+        print(json.dumps(built.to_dict(), indent=2))
+    else:
+        print(built.format())
+    return 0
+
+
+def _print_seed(name: str, as_json: bool) -> int:
+    result = seed.check(curves.resolve(name))
+    if as_json:
+        print(json.dumps(result.to_dict(), indent=2))
+    else:
+        print(result.format())
+    return 0
+
+
+def _print_cost(name: str, as_json: bool) -> int:
+    result = ecdlp.cost(curves.resolve(name))
+    if as_json:
+        print(json.dumps(result.to_dict(), indent=2))
+    else:
+        print(result.format())
+    return 0
+
+
+def _print_claim(as_json: bool) -> int:
+    if as_json:
+        print(json.dumps([item.to_dict() for item in claims.FINDINGS], indent=2))
+    else:
+        print(claims.format_all())
+    return 0
+
+
+def _print_errata(as_json: bool) -> int:
+    items = standards.verify_all()
+    if as_json:
+        print(json.dumps([item.to_dict() for item in items], indent=2))
+    else:
+        print(standards.format_all())
+    return 0
+
+
+def _print_bound(name: str, outcomes: int | None, as_json: bool) -> int:
+    curve = curves.resolve(name)
+    if outcomes is not None:
+        result = bounds.residue_bound(curve, outcomes)
+        print(json.dumps(result.to_dict(), indent=2) if as_json else result.format())
+        return 0
+    if as_json:
+        print(json.dumps([b.to_dict() for b in bounds.table(curve)], indent=2))
+    else:
+        print(bounds.format_table(curve))
+    return 0
+
+
+def _print_sources() -> int:
+    for source in sources.SOURCES.values():
+        print(f"[{source.key}] {source.title}")
+        print(f"    {source.url}")
+        print(f"    used for: {source.what}")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="curvecheck", description=__doc__)
+    sub = parser.add_subparsers(dest="command")
+
+    report_cmd = sub.add_parser("report", help="the whole evaluation")
+    report_cmd.add_argument("curves", nargs="*", help="limit to these curves")
+    report_cmd.add_argument("--json", action="store_true")
+
+    for name, help_text in (("curve", "one curve in full"), ("seed", "the seed derivation"),
+                            ("cost", "the cost of the best known attack")):
+        cmd = sub.add_parser(name, help=help_text)
+        cmd.add_argument("curve")
+        cmd.add_argument("--json", action="store_true")
+
+    claim_cmd = sub.add_parser("claim", help="the P-521 claim, statement by statement")
+    claim_cmd.add_argument("--json", action="store_true")
+
+    errata_cmd = sub.add_parser("errata", help="defects in the two standards, checked")
+    errata_cmd.add_argument("--json", action="store_true")
+
+    bound_cmd = sub.add_parser("bound", help="what an m-outcome observation can reveal")
+    bound_cmd.add_argument("curve")
+    bound_cmd.add_argument("--outcomes", type=int, default=None)
+    bound_cmd.add_argument("--json", action="store_true")
+
+    sub.add_parser("curves", help="the six curves")
+    sub.add_parser("selftest", help="published answers, checked offline")
+    sub.add_parser("sources", help="every cited source")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.command is None:
+        parser.print_help()
+        return 0
+    try:
+        if args.command == "curves":
+            return _print_curves()
+        if args.command == "report":
+            return _print_report(args.curves, args.json)
+        if args.command == "curve":
+            return _print_curve(args.curve, args.json)
+        if args.command == "seed":
+            return _print_seed(args.curve, args.json)
+        if args.command == "cost":
+            return _print_cost(args.curve, args.json)
+        if args.command == "claim":
+            return _print_claim(args.json)
+        if args.command == "errata":
+            return _print_errata(args.json)
+        if args.command == "bound":
+            return _print_bound(args.curve, args.outcomes, args.json)
+        if args.command == "selftest":
+            return selftest.main()
+        if args.command == "sources":
+            return _print_sources()
+    except KeyError as error:
+        print(f"curvecheck: {error}", file=sys.stderr)
+        return 2
+    parser.print_help()
+    return 0
