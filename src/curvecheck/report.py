@@ -87,7 +87,11 @@ class Report:
 def build(names: list[str] | None = None) -> Report:
     """Build the report for the named curves, or for all of them."""
     if names:
-        chosen: list[Curve] = [resolve(name) for name in names]
+        chosen: list[Curve] = []
+        for name in names:
+            curve = resolve(name)
+            if curve not in chosen:  # "P-256 p256" names one curve, so it gets one verdict
+                chosen.append(curve)
     else:
         chosen = [CURVES[name] for name in ORDER]
     return Report(verdicts=[verdict.build(curve) for curve in chosen])

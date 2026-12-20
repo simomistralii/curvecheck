@@ -25,7 +25,7 @@ import math
 from dataclasses import dataclass
 
 from .curves import Curve
-from .field import isqrt
+from .field import factor_trial, isqrt
 
 CAVEAT = (
     "This is the cost of the best known attack, not of the best possible attack. "
@@ -87,6 +87,45 @@ def embedding_degree(p: int, q: int, limit: int = DEFAULT_MOV_LIMIT) -> tuple[in
 def divides_p_pow_k_minus_1(p: int, q: int, k: int) -> bool:
     """True when q divides p^k - 1, which is what a cited embedding degree claims."""
     return k > 0 and pow(p, k, q) == 1
+
+
+#: Trial-division bound for the minimality half of a cited embedding degree.
+MINIMALITY_LIMIT = 1_000_000
+
+
+@dataclass(frozen=True)
+class CitedDegree:
+    """How far a cited embedding degree k = (q - 1) / d is confirmed here.
+
+    ``divides`` shows the true degree divides k. ``minimal_for_small_primes``
+    shows it is not k / r for any prime r below the bound that divides k, which
+    is as far as trial division reaches: k itself is too large to factor in pure
+    Python, so a large prime factor r of k with p^(k/r) = 1 is not ruled out.
+    """
+
+    divisor: int
+    k: int
+    divides: bool
+    small_primes: tuple[int, ...]
+    minimal_for_small_primes: bool
+
+    @property
+    def reproduced(self) -> bool:
+        return self.divides and self.minimal_for_small_primes
+
+
+def check_cited_embedding_degree(
+    p: int, q: int, divisor: int, limit: int = MINIMALITY_LIMIT
+) -> CitedDegree:
+    """Check a cited k = (q - 1) / divisor: that q | p^k - 1, and no small prime cuts it."""
+    if divisor < 1 or (q - 1) % divisor:
+        return CitedDegree(divisor, 0, False, (), False)
+    k = (q - 1) // divisor
+    divides = divides_p_pow_k_minus_1(p, q, k)
+    found, _ = factor_trial(k, limit)
+    small = tuple(sorted(r for r in found if r < limit))
+    minimal = divides and all(pow(p, k // r, q) != 1 for r in small)
+    return CitedDegree(divisor, k, divides, small, minimal)
 
 
 @dataclass(frozen=True)

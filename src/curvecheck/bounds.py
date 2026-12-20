@@ -75,13 +75,20 @@ def residue_bound(curve: Curve, outcomes: int) -> Bound:
 
     The remaining work is the same square-root attack on a key space reduced by
     2^bits, so the exponent drops by bits/2: rho cost is a square root.
+
+    The key lives in a group of n elements, so no observation can reveal more
+    than log2(n) bits about it: with more outcomes than keys the extra outcomes
+    carry nothing. The bits learned are capped there, and the remaining cost
+    never goes below one operation (2^0), which is a key that is already known.
     """
-    learned = bits_from_outcomes(outcomes)
+    learned = min(bits_from_outcomes(outcomes), round(math.log2(curve.n), 2))
     base = ecdlp.rho_bits(curve.n)
-    remaining = round(base - learned / 2, 1)
+    remaining = max(0.0, round(base - learned / 2, 1))
     order_bits = curve.n.bit_length()
-    fraction = round(learned / order_bits, 6)
-    if remaining >= 100:
+    fraction = round(min(1.0, learned / order_bits), 6)
+    if remaining == 0:
+        note = "the observation pins the key down: nothing is left to search"
+    elif remaining >= 100:
         note = "still far beyond any feasible computation"
     elif remaining >= 80:
         note = "still beyond any feasible computation, but closer than it was"

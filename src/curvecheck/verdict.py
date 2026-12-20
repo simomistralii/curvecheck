@@ -61,7 +61,7 @@ CONCLUSION = {
         "small: |D| = 3, which is what makes the GLV endomorphism available and what SafeCurves "
         "counts as a failure. Its rigidity is partial, and it has no ladder, no complete law "
         "and no Elligator map. For Bitcoin's use, which is signing with carefully implemented "
-        "libraries, that has been an acceptable trade for 15 years; it is not the curve to "
+        "libraries, that has been an acceptable trade since 2009; it is not the curve to "
         "choose for a new protocol that wants the simplest safe implementation."
     ),
     "Curve25519": (

@@ -46,7 +46,7 @@ unsupported claim is the most effective way to make the claim travel.
 - **should be**: If C >= N, then set C = C mod N, as RFC 6979's bits2octets does
 - **status**: confirmed (checked by: run)
 - **result**: with C = N = n: the printed step tests C > N, which is false, so C stays N (the converted value is unchanged); RFC 6979's bits2octets subtracts q once when the value is at least q, giving 0
-- **effect**: a hash value exactly equal to n is passed through instead of being reduced to 0, so deterministic ECDSA derives a different nonce than RFC 6979 would for that message. The probability is about 2^-n and the nonce stays secret, so this is an interoperability defect, not a key-recovery one
+- **effect**: a hash value exactly equal to n is passed through instead of being reduced to 0, so deterministic ECDSA derives a different nonce than RFC 6979 would for that message. A hash hits that one value with probability about 1/n (2^-255 or less for these curves) and the nonce stays secret, so this is an interoperability defect, not a key-recovery one
 - **sources**: fips186-5
 
 ## g2-step7-order-vs-scalar
@@ -105,7 +105,7 @@ unsupported claim is the most effective way to make the claim travel.
 - **printed**: =0x3fffff ffffffff ffffffff fffffffff ...
 - **should be**: groups of eight hex digits; the fourth group carries nine
 - **status**: confirmed, formatting only (checked by: read from the document)
-- **result**: the hex is printed in 18 groups and 2 of them are not eight digits: ['3fffff', 'fffffffff']; concatenated it is 143 digits and equals the decimal order printed beside it: True (570 bits). The value is right and the grouping is not
+- **result**: the hex is printed in 18 groups and 1 of them after the leading group are not eight digits: ['fffffffff']; concatenated it is 143 digits and equals the decimal order printed beside it: True (570 bits). The value is right and the grouping is not
 - **effect**: the value is correct when the groups are concatenated and compared with the decimal order printed beside it, so this is a typesetting defect only. B-571 is deprecated along with the other binary curves
 - **sources**: sp800-186
 

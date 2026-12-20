@@ -50,7 +50,9 @@ def weierstrass_add(p: int, a: int, left: Point, right: Point) -> Point:
 
 
 def weierstrass_mul(p: int, a: int, k: int, point: Point) -> Point:
-    """k * point by double-and-add."""
+    """k * point by double-and-add. A negative k is refused rather than looped on."""
+    if k < 0:
+        raise ValueError("double-and-add takes a non-negative scalar")
     result: Point = None
     addend = point
     while k:
@@ -68,15 +70,18 @@ def on_weierstrass(p: int, a: int, b: int, point: Point) -> bool:
     return (y * y - (x * x * x + a * x + b)) % p == 0
 
 
-def montgomery_ladder_x(p: int, A: int, k: int, x1: int) -> int:
-    """X-coordinate of k * P by the Montgomery ladder, given x1 = x(P).
+def montgomery_ladder_xz(p: int, A: int, k: int, x1: int) -> tuple[int, int]:
+    """Projective (X : Z) of k * P by the Montgomery ladder, given x1 = x(P).
 
     Written as RFC 7748 writes it, conditional swap included, with
-    a24 = (A - 2) / 4, as RFC 7748 defines it. Returns 0 for the point at infinity, which is how an
-    x-coordinate-only ladder represents it. Bernstein 2006 shows the ladder is
-    correct for every input when A^2 - 4 is not a square; when it is a square
-    the ladder has exceptional inputs, which is itself one of the checks.
+    a24 = (A - 2) / 4, as RFC 7748 defines it. Z = 0 is the point at infinity,
+    and only Z says so: X / Z = 0 is the point (0, 0) of order two, a different
+    point. Bernstein 2006 shows the ladder is correct for every input when
+    A^2 - 4 is not a square; when it is a square the ladder has exceptional
+    inputs, which is itself one of the checks.
     """
+    if k < 0:
+        raise ValueError("the ladder takes a non-negative scalar")
     a24 = (A - 2) * pow(4, -1, p) % p
     x2, z2 = 1, 0
     x3, z3 = x1 % p, 1
@@ -103,9 +108,33 @@ def montgomery_ladder_x(p: int, A: int, k: int, x1: int) -> int:
         z2 = e * (aa + a24 * e) % p
     if swap:
         x2, z2 = x3, z3
-    if z2 % p == 0:
+    return x2 % p, z2 % p
+
+
+def montgomery_ladder_x(p: int, A: int, k: int, x1: int) -> int:
+    """X-coordinate of k * P by the Montgomery ladder, given x1 = x(P).
+
+    Returns 0 for the point at infinity, which is how RFC 7748's X25519 encodes
+    it. That makes infinity and the point (0, 0) look the same, so a question
+    about whether k * P is the identity goes to :func:`montgomery_is_identity`,
+    which reads Z instead.
+    """
+    x, z = montgomery_ladder_xz(p, A, k, x1)
+    if z == 0:
         return 0
-    return x2 * pow(z2, -1, p) % p
+    return x * pow(z, -1, p) % p
+
+
+def montgomery_is_identity(p: int, A: int, k: int, x1: int) -> bool:
+    """True when k * P is the point at infinity: Z = 0 with X nonzero.
+
+    (0 : 0) is not a point. The ladder's differential addition multiplies by
+    x1, so for P = (0, 0) it collapses to (0 : 0) instead of naming a point;
+    reading that as infinity would make the order-two point look like it had
+    every odd order.
+    """
+    x, z = montgomery_ladder_xz(p, A, k, x1)
+    return z == 0 and x != 0
 
 
 def montgomery_rhs(p: int, A: int, B: int, x: int) -> int:
@@ -133,6 +162,9 @@ def edwards_add(p: int, d: int, left: Point, right: Point) -> Point:
 
 
 def edwards_mul(p: int, d: int, k: int, point: Point) -> Point:
+    """k * point on the twisted Edwards curve; (0, 1) is the identity."""
+    if k < 0:
+        raise ValueError("double-and-add takes a non-negative scalar")
     result: Point = (0, 1)
     addend = point
     while k:

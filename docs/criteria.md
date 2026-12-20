@@ -9,7 +9,7 @@ source, and each names its sources. The structure follows SafeCurves.
 | `equation` | is the curve non-singular? | computed: `4a^3 + 27b^2 != 0 mod p` |
 | `base` | is the base point on the curve, of prime order, with n > sqrt(p)+1? | computed: `n * G = O`, primality of n, the inequality |
 | `rho` | how much does Pollard's rho cost? | computed: `0.886 sqrt(n)` additions, and `sqrt(pi q / 2)` operations |
-| `transfer` | is the embedding degree large? | computed: no k <= 10^4; the cited exact k is then checked with `p^k = 1 mod n` |
+| `transfer` | is the embedding degree large? | computed: no k <= 10^4; the cited exact k is then checked with `p^k = 1 mod n`, and `p^(k/r) != 1 mod n` for every prime r < 10^6 dividing k |
 | `disc` | is the CM discriminant large? | computed against the cited factorization: product, primality, square quotient |
 | `rigid` | are the parameters rigid, or manipulatable? | cited classification; the seed derivation is computed where a seed exists |
 | `ladder` | is there a single-coordinate ladder? | computed: Montgomery form exists, and `A^2 - 4` is a non-square |

@@ -15,8 +15,15 @@ import hashlib
 
 from . import ecdlp, seed, standards
 from .curves import CURVE25519, ED25519, P256, P384, P521, SECP256K1, base_point_has_order
-from .field import is_prime, sqrt_mod
-from .points import montgomery_ladder_x, weierstrass_add, weierstrass_mul
+from .field import PSI_12, is_prime, sqrt_mod
+from .points import montgomery_is_identity, on_weierstrass, weierstrass_add, weierstrass_mul
+
+#: 2G on secp256k1, as published with the curve's test vectors (and in every
+#: Bitcoin library's tests): the x-coordinate is the public key of private key 2.
+SECP256K1_2G = (
+    0xC6047F9441ED7D6D3045406E95C07CD85C778E4B8CEF3CA7ABAC09B95C709EE5,
+    0x1AE168FEA63DC339A3C58419466CEAEEF7F632653266D0E1236431A950CFE52A,
+)
 
 #: The five NIST prime curves: (name, seed, p, c as FIPS 186-4 prints it).
 #: P-192 and P-224 are here only as derivation vectors; they are not in the lab.
@@ -103,13 +110,13 @@ def run() -> list[tuple[str, bool, str]]:
             f"{ecdlp.rho_bits(curve.n):g} against the published {published}",
         )
 
-    # 5. The embedding degrees SafeCurves publishes are confirmed by p^k = 1 mod n.
-    for curve, divisor in ((P256, 3), (P384, 14), (SECP256K1, 6), (CURVE25519, 6)):
-        k = (curve.n - 1) // divisor
+    # 5. The cited embedding degrees: p^k = 1 mod n, and no small prime r gives p^(k/r) = 1.
+    for curve, divisor in ((P256, 3), (P384, 14), (P521, 4), (SECP256K1, 6), (CURVE25519, 6)):
+        cited = ecdlp.check_cited_embedding_degree(curve.p, curve.n, divisor)
         check(
             f"cited embedding degree for {curve.name} is confirmed",
-            ecdlp.divides_p_pow_k_minus_1(curve.p, curve.n, k),
-            f"k = (n-1)/{divisor}, and p^k = 1 mod n",
+            cited.reproduced,
+            f"k = (n-1)/{divisor}: p^k = 1 mod n, and not for k/r, r in {list(cited.small_primes)[:4]}...",
         )
 
     # 6. The P-521 twist factorization reproduces the twist order exactly.
@@ -122,26 +129,31 @@ def run() -> list[tuple[str, bool, str]]:
 
     # 7. The Curve25519 ladder kills the base point, and agrees with affine arithmetic.
     check(
-        "Curve25519 ladder sends n * P to the point at infinity",
-        montgomery_ladder_x(CURVE25519.p, CURVE25519.A or 0, CURVE25519.n, CURVE25519.base_x or 0) == 0,
-        "x-coordinate-only ladder",
+        "Curve25519 ladder sends n * P to the point at infinity (Z = 0)",
+        montgomery_is_identity(CURVE25519.p, CURVE25519.A or 0, CURVE25519.n, CURVE25519.base_x or 0),
+        "x-coordinate-only ladder, projective output",
     )
-    tiny = (97, 2, 3)
-    double = weierstrass_add(tiny[0], tiny[1], (3, 6), (3, 6))
+    check(
+        "the ladder does not mistake the order-two point (0, 0) for the identity",
+        not montgomery_is_identity(CURVE25519.p, CURVE25519.A or 0, CURVE25519.n, 0),
+        "n * (0, 0) collapses to (0 : 0), which is not infinity",
+    )
+    double = weierstrass_add(97, 2, (3, 6), (3, 6))
     check(
         "short Weierstrass doubling agrees with a hand computation on y^2 = x^3 + 2x + 3 mod 97",
-        double is not None and (double[1] ** 2 - (double[0] ** 3 + 2 * double[0] + 3)) % 97 == 0,
-        f"2 * (3, 6) = {double}",
+        double == (80, 10),
+        f"2 * (3, 6) = {double}; by hand: slope 29/12 = 59, x = 59^2 - 6 = 80, y = 59(3 - 80) - 6 = 10",
     )
     check(
         "a point plus its negative is the identity",
         weierstrass_add(97, 2, (3, 6), (3, 91)) is None,
         "(3, 6) + (3, -6) = O",
     )
+    two_g = weierstrass_mul(SECP256K1.p, 0, 2, SECP256K1.base)
     check(
-        "secp256k1 scalar multiplication returns a point on the curve",
-        weierstrass_mul(SECP256K1.p, 0, 2, SECP256K1.base) is not None,
-        "double-and-add",
+        "secp256k1: 2G is the published point",
+        two_g == SECP256K1_2G and on_weierstrass(SECP256K1.p, 0, 7, two_g),
+        "x = c6047f94...709ee5, the public key of private key 2",
     )
 
     # 8. Square roots: both roots or none, and every root squares back.
@@ -158,14 +170,30 @@ def run() -> list[tuple[str, bool, str]]:
         "2 is a non-residue mod 101, which is 5 mod 8",
     )
 
-    # 9. Hash sanity, so a broken hash implementation cannot pass silently.
+    # 9. Primality does not trust the first twelve bases: psi_12 is composite and passes them all.
+    check(
+        "is_prime rejects psi_12, the strong pseudoprime to every base up to 37",
+        not is_prime(PSI_12) and PSI_12 == 399165290221 * 798330580441,
+        "318665857834031151167461 = 399165290221 * 798330580441 (OEIS A014233)",
+    )
+    check(
+        "the SP 800-186 E.3 transcription finds a root of every nonzero square mod 257",
+        all(
+            (root := standards.tonelli_shanks_as_printed(value * value, 257)) is not None
+            and root * root % 257 == value * value % 257
+            for value in range(1, 257)
+        ),
+        "257 - 1 = 2^8: every pass of the inner loop is exercised",
+    )
+
+    # 10. Hash sanity, so a broken hash implementation cannot pass silently.
     check(
         "SHA-1 of the empty string is the published digest",
         hashlib.sha1(b"").hexdigest() == "da39a3ee5e6b4b0d3255bfef95601890afd80709",
         "hashlib",
     )
 
-    # 10. The standards finding that arithmetic alone settles.
+    # 11. The standards finding that arithmetic alone settles.
     check(
         "n for the 255-bit curves is 253 bits, not 252",
         standards.n_255_is_253_bits(),

@@ -123,7 +123,12 @@ def check_g2_step7() -> tuple[str, str]:
 
 
 def tonelli_shanks_as_printed(n: int, p: int) -> int | None:
-    """SP 800-186 E.3, transcribed: returns a root, or None for "no solution"."""
+    """SP 800-186 E.3, transcribed: returns a root, or None for "no solution".
+
+    The transcription has to be right on every input the procedure handles, or
+    the one input it mishandles proves nothing; ``tests/test_standards.py`` runs
+    it against every quadratic residue of several primes, including primes with
+    a large power of two in p - 1, where the inner loop does real work."""
     n %= p
     q, s = p - 1, 0
     while q % 2 == 0:
@@ -139,13 +144,14 @@ def tonelli_shanks_as_printed(n: int, p: int) -> int | None:
     m = s
     c = pow(z, q, p)
     while t != 1:
+        # Find the least i, 0 < i < m, with t^(2^i) = 1: square t once per step.
         found = None
-        e = 2
+        power = t * t % p
         for i in range(1, m):
-            if pow(t, e, p) == 1:
+            if power == 1:
                 found = i
                 break
-            e = e * e % p
+            power = power * power % p
         if found is None:
             return None
         b = pow(c, 1 << (m - found - 1), p)
@@ -276,13 +282,14 @@ def check_b571_hex_word() -> tuple[str, str]:
         "723525145151914228956042453614399938941577308313388112192"
         "6944486246872462816813070234528288303332411393191105285703"
     )
-    odd = [group for group in groups if len(group) != 8]
+    # The leading group is allowed to be short; every group after it should be eight digits.
+    odd = [group for group in groups[1:] if len(group) != 8]
     value = int("".join(groups), 16)
     computed = (
-        f"the hex is printed in {len(groups)} groups and {len(odd)} of them are not eight "
-        f"digits: {odd}; concatenated it is {len(''.join(groups))} digits and equals the decimal "
-        f"order printed beside it: {value == decimal} ({decimal.bit_length()} bits). The value is "
-        "right and the grouping is not"
+        f"the hex is printed in {len(groups)} groups and {len(odd)} of them after the leading "
+        f"group are not eight digits: {odd}; concatenated it is {len(''.join(groups))} digits and "
+        f"equals the decimal order printed beside it: {value == decimal} "
+        f"({decimal.bit_length()} bits). The value is right and the grouping is not"
     )
     return FORMATTING, computed
 
@@ -322,7 +329,8 @@ DESCRIPTIONS: dict[str, dict[str, object]] = {
         "consequence": (
             "a hash value exactly equal to n is passed through instead of being reduced to 0, so "
             "deterministic ECDSA derives a different nonce than RFC 6979 would for that message. "
-            "The probability is about 2^-n and the nonce stays secret, so this is an "
+            "A hash hits that one value with probability about 1/n (2^-255 or less for these "
+            "curves) and the nonce stays secret, so this is an "
             "interoperability defect, not a key-recovery one"
         ),
         "sources": ("fips186-5",),

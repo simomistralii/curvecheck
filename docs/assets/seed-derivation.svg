@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="330" viewBox="0 0 1100 330" role="img" aria-label="The X9.62 seed derivation for P-521, block by block">
+<title>The X9.62 seed derivation for P-521, block by block</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#070b16"/><stop offset="1" stop-color="#0f1730"/></linearGradient><linearGradient id="flow" x1="0" x2="1"><stop offset="0" stop-color="#3ad1e6"/><stop offset="1" stop-color="#9b7bff"/></linearGradient><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#1a2644" stroke-width="1"/></pattern><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<style>
+@keyframes fill{from{opacity:0}to{opacity:1}}
+.blk{animation:fill .6s ease-out both}
+.wire{stroke-dasharray:6 14;animation:dash 1.6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-40}}
+@media (prefers-reduced-motion: reduce){.blk,.wire{animation:none}}
+</style>
+<rect width="1100" height="330" rx="18" fill="url(#bg)"/>
+<rect width="1100" height="330" rx="18" fill="url(#grid)" opacity=".5"/>
+<g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<text x="28" y="40" font-size="22" fill="#eef2fb" font-weight="700">Where P-521&#x27;s coefficient comes from</text>
+<text x="28" y="62" font-size="13" fill="#9aa8c7">curvecheck seed P-521 · t = 521 bits, s = 3, v = 41: one 41-bit block and 3 full SHA-1 blocks</text>
+</g>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+<text x="28" y="104" font-size="13" fill="#3ad1e6">SEED = d09e8800291cb85396cc6717393284aaa0da64ba</text>
+<g class="blk" style="animation-delay:0.00s"><rect x="30.0" y="160" width="196.0" height="64" rx="10" fill="#9b7bff" fill-opacity=".18" stroke="#9b7bff" stroke-width="1.5"/><text x="128" y="184" font-size="12" fill="#eef2fb" text-anchor="middle" font-weight="700">SHA-1(SEED)</text><text x="128" y="202" font-size="11" fill="#3ad1e6" text-anchor="middle">0b48bfa5f42</text><text x="128" y="218" font-size="10" fill="#9aa8c7" text-anchor="middle">low 41 bits, top one cleared</text></g>
+<line class="wire" x1="128.0" y1="112" x2="128.0" y2="156" stroke="#3ad1e6" stroke-width="2" stroke-opacity=".7"/>
+<g class="blk" style="animation-delay:0.35s"><rect x="230.0" y="160" width="277.3" height="64" rx="10" fill="#4c8dff" fill-opacity=".18" stroke="#4c8dff" stroke-width="1.5"/><text x="368.667" y="184" font-size="12" fill="#eef2fb" text-anchor="middle" font-weight="700">SHA-1(SEED+1)</text><text x="368.667" y="202" font-size="11" fill="#3ad1e6" text-anchor="middle">a34949…0ad8</text><text x="368.667" y="218" font-size="10" fill="#9aa8c7" text-anchor="middle">all 160 bits</text></g>
+<line class="wire" x1="368.7" y1="112" x2="368.7" y2="156" stroke="#3ad1e6" stroke-width="2" stroke-opacity=".7"/>
+<g class="blk" style="animation-delay:0.70s"><rect x="511.3" y="160" width="277.3" height="64" rx="10" fill="#4c8dff" fill-opacity=".18" stroke="#4c8dff" stroke-width="1.5"/><text x="650" y="184" font-size="12" fill="#eef2fb" text-anchor="middle" font-weight="700">SHA-1(SEED+2)</text><text x="650" y="202" font-size="11" fill="#3ad1e6" text-anchor="middle">f6d0ed…0fe9</text><text x="650" y="218" font-size="10" fill="#9aa8c7" text-anchor="middle">all 160 bits</text></g>
+<line class="wire" x1="650.0" y1="112" x2="650.0" y2="156" stroke="#3ad1e6" stroke-width="2" stroke-opacity=".7"/>
+<g class="blk" style="animation-delay:1.05s"><rect x="792.7" y="160" width="277.3" height="64" rx="10" fill="#4c8dff" fill-opacity=".18" stroke="#4c8dff" stroke-width="1.5"/><text x="931.333" y="184" font-size="12" fill="#eef2fb" text-anchor="middle" font-weight="700">SHA-1(SEED+3)</text><text x="931.333" y="202" font-size="11" fill="#3ad1e6" text-anchor="middle">ed8a3c…d637</text><text x="931.333" y="218" font-size="10" fill="#9aa8c7" text-anchor="middle">all 160 bits</text></g>
+<line class="wire" x1="931.3" y1="112" x2="931.3" y2="156" stroke="#3ad1e6" stroke-width="2" stroke-opacity=".7"/>
+<text x="28" y="258" font-size="13" fill="#eef2fb">c = 0b48bfa5f420a349…d637  (521 bits: 41 + 3 × 160)</text>
+<text x="28" y="278" font-size="12" fill="#22c79a">   matches the c printed in FIPS 186-4</text>
+<text x="28" y="306" font-size="13" fill="#22c79a">b² · c = −27 (mod p) holds for the published b, which is the smaller root of two</text>
+</g>
+</svg>

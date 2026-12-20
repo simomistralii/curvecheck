@@ -21,7 +21,7 @@ from .field import inv, is_prime, sqrt_mod
 from .points import (
     Point,
     edwards_mul,
-    montgomery_ladder_x,
+    montgomery_is_identity,
     montgomery_rhs,
     on_edwards,
     on_weierstrass,
@@ -303,7 +303,7 @@ def base_point_has_order(curve: Curve) -> bool:
         return weierstrass_mul(curve.p, curve.a, curve.n, curve.base) is None
     if curve.shape == MONTGOMERY:
         assert curve.A is not None and curve.base_x is not None
-        return montgomery_ladder_x(curve.p, curve.A, curve.n, curve.base_x) == 0
+        return montgomery_is_identity(curve.p, curve.A, curve.n, curve.base_x)
     assert curve.d is not None
     return edwards_mul(curve.p, curve.d, curve.n, curve.base) == (0, 1)
 

@@ -10,6 +10,7 @@
     curvecheck bound P-521            what an m-outcome observation can reveal
     curvecheck selftest               published answers, checked offline
     curvecheck sources                every cited source, with its URL
+    curvecheck curves                 the six curves, one line each
 
 Everything is offline. Nothing here needs a network, a node or a key.
 """
@@ -18,9 +19,21 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 
-from . import bounds, claims, curves, ecdlp, report, seed, selftest, sources, standards
+from . import __version__, bounds, claims, curves, ecdlp, report, seed, selftest, sources, standards
+
+
+def _positive_int(text: str) -> int:
+    """argparse type for --outcomes: an observation has at least one outcome."""
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a whole number: {text!r}") from None
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"an observation needs at least one outcome, got {value}")
+    return value
 
 
 def _print_curves() -> int:
@@ -109,7 +122,10 @@ def _print_sources() -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="curvecheck", description=__doc__)
+    parser = argparse.ArgumentParser(
+        prog="curvecheck", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("--version", action="version", version=f"curvecheck {__version__}")
     sub = parser.add_subparsers(dest="command")
 
     report_cmd = sub.add_parser("report", help="the whole evaluation")
@@ -130,7 +146,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     bound_cmd = sub.add_parser("bound", help="what an m-outcome observation can reveal")
     bound_cmd.add_argument("curve")
-    bound_cmd.add_argument("--outcomes", type=int, default=None)
+    bound_cmd.add_argument(
+        "--outcomes", type=_positive_int, default=None, help="m, the number of possible outcomes (at least 1)"
+    )
     bound_cmd.add_argument("--json", action="store_true")
 
     sub.add_parser("curves", help="the six curves")
@@ -140,6 +158,26 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    try:
+        code = _main(argv)
+        # Flush here, inside the handler: with stdout on a pipe the text is still
+        # buffered when _main returns, and a reader that has gone away would
+        # otherwise surface as "Exception ignored ... BrokenPipeError" at exit.
+        sys.stdout.flush()
+        return code
+    except BrokenPipeError:
+        # `curvecheck report | head` closes the pipe early; that is the reader's
+        # choice, not an error. Point stdout at devnull so the interpreter's
+        # final flush does not raise a second time.
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        try:
+            os.dup2(devnull, sys.stdout.fileno())
+        finally:
+            os.close(devnull)
+        return 0
+
+
+def _main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command is None:
@@ -166,8 +204,9 @@ def main(argv: list[str] | None = None) -> int:
             return selftest.main()
         if args.command == "sources":
             return _print_sources()
-    except KeyError as error:
-        print(f"curvecheck: {error}", file=sys.stderr)
+    except (KeyError, ValueError) as error:
+        message = error.args[0] if error.args else str(error)
+        print(f"curvecheck: {message}", file=sys.stderr)
         return 2
     parser.print_help()
     return 0

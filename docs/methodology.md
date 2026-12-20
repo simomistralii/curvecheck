@@ -22,7 +22,10 @@ Some things are not cheap in pure Python: factoring a 521-bit `n - 1` to prove a
 minimal, or proving a factorization of a 523-bit discriminant. Those are cited, and then checked as
 far as they can be:
 
-- the cited embedding degree `k = (n-1)/d` is confirmed by computing `p^k mod n`, which must be 1;
+- the cited embedding degree `k = (n-1)/d` is confirmed by computing `p^k mod n`, which must be 1,
+  and then `p^(k/r) mod n`, which must not be 1, for every prime `r` below a million that divides
+  `k`: so the true degree is either `k` or smaller than `k / 10^6`, and only the large factors of `k`
+  are left to the citation;
 - the cited discriminant factorization is multiplied out, every factor is tested for primality, and
   the quotient with the order discriminant is checked to be a perfect square;
 - the P-521 twist factorization is reconstructed: the published small factors are divided out and
@@ -49,7 +52,10 @@ picking one and calling the other wrong.
 
 ## Determinism
 
-Every check is deterministic. Primality above the deterministic Miller-Rabin bound uses bases
+Every check is deterministic. Below 3.3 * 10^24, Miller-Rabin with the thirteen primes 2 to 41 is a
+proof (the bound is psi_13, OEIS A014233); twelve bases would not be, because psi_12 =
+318665857834031151167461 is composite and passes all twelve, and the selftest checks that it is
+rejected. Primality above the deterministic bound uses bases
 derived from the number itself, so the same number gets the same answer on every machine. CI
 generates the report twice and compares the bytes.
 
