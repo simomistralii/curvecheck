@@ -4,6 +4,52 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `is_prime` treated Miller-Rabin with the twelve primes 2 to 37 as a proof below 3.3e24, but that
+  bound needs a thirteenth base, 41. The composite psi_12 = 318665857834031151167461 was reported
+  prime, and `factor_trial` would fold it in as a prime factor. The limit constant was also one
+  digit off psi_13.
+- The SP 800-186 E.3 transcription in `standards.py` squared the exponent instead of t, so it
+  returned wrong roots for almost every input it is meant to handle. The erratum it supports
+  (no root reported for 0) still holds with the transcription fixed, and is now tested on every
+  residue of eight primes.
+- `curvecheck bound` with more outcomes than keys reported a negative rho cost; the bits learned
+  are now capped at log2(n).
+- The seed report labelled a `b` that is not a root as "larger root".
+- The Curve25519 `n * G` check read x = 0 as the identity, which the order-two point (0, 0) also
+  gives; it now reads Z.
+- A negative scalar sent double-and-add into an endless loop; it is refused. `sqrt_mod` with an
+  even modulus looped forever; it is refused.
+- The `field` row said "passes Miller-Rabin" even when it failed, and the `transfer` row stayed a
+  pass when the cited embedding degree did not reproduce.
+- CLI: `--outcomes 0` or a negative value printed a traceback; unknown-curve errors were wrapped
+  in quotes; `report P-256 p256` printed the curve twice; a closed pipe could raise.
+- The selftest's "hand computation" and secp256k1 doubling checks now compare against the exact
+  values instead of only checking the result is on the curve.
+- Erratum wording: the B.2.4 probability is about 1/n, not 2^-n; the B-571 count no longer counts
+  the leading group as malformed. The secp256k1 verdict said "15 years"; Bitcoin has used it since
+  2009.
+- The docs said that skipping step 2 of the X9.62 procedure breaks the derivation for all five NIST
+  curves; it breaks it for P-192, P-256 and P-384 only, because for P-224 and P-521 the cleared bit is
+  already 0. A test now pins which.
+- The README said `pip install curvecheck`, but the package is not on PyPI; it now installs from
+  GitHub. It also said CI checks the generated docs, which CI did not run; it does now.
+
+### Added
+
+- The cited embedding degrees are now checked for minimality as well: `p^(k/r) != 1 mod n` for
+  every prime `r` below a million dividing `k`.
+- `curvecheck --version` and `curvecheck report --markdown`.
+- End-to-end tests that run every command from outside the checkout, as the module and as the
+  console script, with bad input, and again in CI against the built wheel.
+- Generated figures (`tools/figures.py`): an animated banner, the verdict matrix, the attack-cost
+  chart and the P-521 seed derivation, each drawn from the code and checked for staleness.
+- README tests: the summary table, the console blocks and the counts must match the code.
+- CodeQL, Dependabot, issue and pull request templates.
+
 ## [0.1.0] - 2026-12-20
 
 First release.

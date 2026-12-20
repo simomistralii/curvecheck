@@ -1,7 +1,9 @@
 """The command line: one command per question, and a selftest that answers none of them.
 
+    curvecheck curves                 the six curves, one line each
     curvecheck report                 the whole evaluation, text
     curvecheck report --json          the same, as data
+    curvecheck report --markdown      the summary table, as the README shows it
     curvecheck curve P-521            one curve in full
     curvecheck seed P-521             the seed derivation, step by step
     curvecheck cost P-521             what the best known attack costs
@@ -18,9 +20,21 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 
-from . import bounds, claims, curves, ecdlp, report, seed, selftest, sources, standards
+from . import __version__, bounds, claims, curves, ecdlp, report, seed, selftest, sources, standards
+
+
+def _positive_int(text: str) -> int:
+    """argparse type for --outcomes: an observation has at least one outcome."""
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a whole number: {text!r}") from None
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"an observation needs at least one outcome, got {value}")
+    return value
 
 
 def _print_curves() -> int:
@@ -34,9 +48,11 @@ def _print_curves() -> int:
     return 0
 
 
-def _print_report(names: list[str], as_json: bool) -> int:
+def _print_report(names: list[str], as_json: bool, as_markdown: bool = False) -> int:
     built = report.build(names or None)
-    if as_json:
+    if as_markdown:
+        print(built.markdown_table())
+    elif as_json:
         print(json.dumps(built.to_dict(), indent=2, sort_keys=False))
     else:
         print(built.format())
@@ -109,12 +125,19 @@ def _print_sources() -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="curvecheck", description=__doc__)
+    parser = argparse.ArgumentParser(
+        prog="curvecheck", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("--version", action="version", version=f"curvecheck {__version__}")
     sub = parser.add_subparsers(dest="command")
 
     report_cmd = sub.add_parser("report", help="the whole evaluation")
     report_cmd.add_argument("curves", nargs="*", help="limit to these curves")
-    report_cmd.add_argument("--json", action="store_true")
+    report_format = report_cmd.add_mutually_exclusive_group()
+    report_format.add_argument("--json", action="store_true", help="the same content, as data")
+    report_format.add_argument(
+        "--markdown", action="store_true", help="only the summary table, as Markdown (what the README shows)"
+    )
 
     for name, help_text in (("curve", "one curve in full"), ("seed", "the seed derivation"),
                             ("cost", "the cost of the best known attack")):
@@ -130,7 +153,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     bound_cmd = sub.add_parser("bound", help="what an m-outcome observation can reveal")
     bound_cmd.add_argument("curve")
-    bound_cmd.add_argument("--outcomes", type=int, default=None)
+    bound_cmd.add_argument(
+        "--outcomes", type=_positive_int, default=None, help="m, the number of possible outcomes (at least 1)"
+    )
     bound_cmd.add_argument("--json", action="store_true")
 
     sub.add_parser("curves", help="the six curves")
@@ -140,6 +165,18 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    try:
+        return _main(argv)
+    except BrokenPipeError:
+        # `curvecheck report | head` closes the pipe early; that is the reader's
+        # choice, not an error. Point stdout at devnull so the interpreter's
+        # final flush does not raise a second time.
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, sys.stdout.fileno())
+        return 0
+
+
+def _main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command is None:
@@ -149,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "curves":
             return _print_curves()
         if args.command == "report":
-            return _print_report(args.curves, args.json)
+            return _print_report(args.curves, args.json, args.markdown)
         if args.command == "curve":
             return _print_curve(args.curve, args.json)
         if args.command == "seed":
@@ -166,8 +203,9 @@ def main(argv: list[str] | None = None) -> int:
             return selftest.main()
         if args.command == "sources":
             return _print_sources()
-    except KeyError as error:
-        print(f"curvecheck: {error}", file=sys.stderr)
+    except (KeyError, ValueError) as error:
+        message = error.args[0] if error.args else str(error)
+        print(f"curvecheck: {message}", file=sys.stderr)
         return 2
     parser.print_help()
     return 0

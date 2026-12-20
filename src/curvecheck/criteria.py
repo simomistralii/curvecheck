@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from . import ecdlp
 from .curves import CURVE25519, ED25519, Curve, base_point_has_order, base_point_on_curve, is_singular
 from .field import factor_trial, is_prime, isqrt, legendre
-from .points import montgomery_ladder_x
+from .points import montgomery_is_identity
 
 PASS = "pass"
 FAIL = "fail"
@@ -133,7 +133,11 @@ def check_field(curve: Curve) -> Check:
         key="field",
         title="prime field",
         status=PASS if prime else FAIL,
-        computed=f"p has {curve.field_bits} bits and passes Miller-Rabin, so it is a probable prime",
+        computed=(
+            f"p has {curve.field_bits} bits and passes Miller-Rabin, so it is a probable prime"
+            if prime
+            else f"p has {curve.field_bits} bits and fails Miller-Rabin, so it is composite"
+        ),
         how="computed",
         sources=("fips186-4", "sec2"),
     )
@@ -194,25 +198,30 @@ def check_rho(curve: Curve) -> Check:
 def check_transfer(curve: Curve) -> Check:
     k, capped = ecdlp.embedding_degree(curve.p, curve.n, MOV_LIMIT)
     divisor, source = EMBEDDING_DIVISOR[curve.name]
-    cited_k = (curve.n - 1) // divisor
-    cited_ok = ecdlp.divides_p_pow_k_minus_1(curve.p, curve.n, cited_k)
+    cited = ecdlp.check_cited_embedding_degree(curve.p, curve.n, divisor)
     if not capped:
         status = FAIL
         computed = f"embedding degree k = {k}: p^k = 1 mod n for a small k, so MOV applies"
-        cited = ""
+        cited_text = ""
     else:
-        status = PASS
+        status = PASS if cited.reproduced else PARTIAL
         computed = (
             f"no k <= {MOV_LIMIT} with p^k = 1 mod n; the cited exact value k = (n-1)/{divisor} "
-            f"({_bits(cited_k)} bits) satisfies p^k = 1 mod n: {cited_ok}"
+            f"({_bits(cited.k)} bits) satisfies p^k = 1 mod n: {cited.divides}; no smaller k "
+            f"of the form k/r for the {len(cited.small_primes)} prime factors r < "
+            f"{ecdlp.MINIMALITY_LIMIT:,} of k: {cited.minimal_for_small_primes}"
         )
-        cited = f"exact k = (n-1)/{divisor}" + ("" if cited_ok else " (NOT reproduced)")
+        cited_text = f"exact k = (n-1)/{divisor}" + (
+            "; the factors of k above that bound are not ruled out here"
+            if cited.reproduced
+            else " (NOT reproduced)"
+        )
     return Check(
         key="transfer",
         title="additive and multiplicative transfer (MOV)",
         status=status,
         computed=computed,
-        cited=cited,
+        cited=cited_text,
         how="computed, with the cited exact value checked",
         sources=(source, "menezes-okamoto-vanstone", "frey-ruck"),
     )
@@ -523,4 +532,4 @@ def ladder_kills_base_point(curve: Curve) -> bool | None:
     """For Curve25519, confirm the ladder sends n*P to the point at infinity."""
     if curve.shape != "montgomery" or curve.A is None or curve.base_x is None:
         return None
-    return montgomery_ladder_x(curve.p, curve.A, curve.n, curve.base_x) == 0
+    return montgomery_is_identity(curve.p, curve.A, curve.n, curve.base_x)

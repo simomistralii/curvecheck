@@ -23,8 +23,10 @@ The curve is accepted when `b^2 c = a^3 (mod p)`, which for `a = -3` is the `b^2
 FIPS prints.
 
 **Step 2 is the step that costs people a day.** Without clearing that one bit, the derivation does
-not reproduce the published `c` for any of the five NIST prime curves, and a checker that gets it
-wrong reports a false "does not derive". This lab's implementation is pinned by all five vectors,
+not reproduce the published `c` for P-192, P-256 or P-384, whose SHA-1 output has that bit set, and
+a checker that gets it wrong reports a false "does not derive" for them. For P-224 and P-521 the
+bit is already 0, so skipping the step changes nothing there; that is why a checker tested only on
+P-521 can carry the bug unnoticed, and why the test suite checks all five. This lab's implementation is pinned by all five vectors,
 including P-192 and P-224, which are outside the lab's scope and exist in the test suite only to
 keep the procedure honest.
 

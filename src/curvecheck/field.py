@@ -8,7 +8,7 @@ enough to read and checked against published answers in the test suite.
 Two rules the rest of the package relies on:
 
 * ``is_prime`` never guesses. Below 3.3e24 it is deterministic. Above that it
-  is Miller-Rabin with the first twelve primes plus forty bases derived from the
+  is Miller-Rabin with the first thirteen primes plus forty bases derived from the
   number itself, so the answer is the same on every machine, every run. A
   number that passes is reported as a probable prime, and callers say so.
 * ``sqrt_mod`` returns both roots or neither. It never returns a value that is
@@ -19,11 +19,17 @@ from __future__ import annotations
 
 import random
 
-# Below this bound Miller-Rabin with the first twelve primes is a proof.
-# (Sorenson & Webster 2015, as used by many libraries.)
-DETERMINISTIC_LIMIT = 3_317_044_064_677_887_385_961_981
+# Below this bound Miller-Rabin with the first thirteen primes (2 to 41) is a
+# proof: it is psi_13, the smallest strong pseudoprime to all thirteen bases
+# (Sorenson & Webster 2015; OEIS A014233). The first twelve primes alone only
+# reach psi_12 = 318665857834031151167461, which is itself composite and passes
+# every one of the twelve, so the thirteenth base is not optional.
+DETERMINISTIC_LIMIT = 3_317_044_064_679_887_385_961_981
 
-_FIRST_PRIMES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
+#: psi_12: composite, and a strong pseudoprime to every prime base up to 37.
+PSI_12 = 318_665_857_834_031_151_167_461
+
+_FIRST_PRIMES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41)
 
 
 def isqrt(n: int) -> int:
@@ -52,8 +58,12 @@ def legendre(a: int, p: int) -> int:
 def sqrt_mod(a: int, p: int) -> tuple[int, int] | None:
     """Both square roots of a mod p, or None when there are none.
 
-    Tonelli-Shanks. p is assumed odd and prime, which the callers check.
+    Tonelli-Shanks. p must be an odd prime; the callers check primality, and an
+    even p is refused here because the search for a non-residue below would
+    never end.
     """
+    if p < 3 or p % 2 == 0:
+        raise ValueError("sqrt_mod needs an odd prime modulus")
     a %= p
     if a == 0:
         return (0, 0)

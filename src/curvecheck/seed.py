@@ -22,8 +22,9 @@ A curve is accepted when ``b^2 c = a^3 (mod p)``, which for a = -3 is the
 ``b^2 c = -27`` relation FIPS prints.
 
 Step 2 is the step that costs people a day: without clearing that one bit, the
-derivation does not reproduce the published c for any of the five NIST prime
-curves, and a checker that gets it wrong reports a false "does not derive". This
+derivation does not reproduce the published c for P-192, P-256 or P-384, whose
+SHA-1 output has the bit set, and a checker that gets it wrong reports a false
+"does not derive" for them (for P-224 and P-521 the bit is already 0). This
 module is tested against the published c for all five, including the two curves
 outside this lab's scope, so the implementation is pinned by more vectors than
 the lab uses.
@@ -148,8 +149,7 @@ class SeedResult:
             lines.append(f"  c published  = {self.c_published:0{(self.t + 3) // 4}x}")
         lines.append(f"  c matches    = {self.c_matches}")
         if self.b_roots is not None:
-            low, high = sorted(self.b_roots)
-            which = "smaller root" if self.b_published == low else "larger root"
+            which = self.root_choice or "neither root"
             lines.append(f"  b published  = {self.b_published:x} ({which})")
             lines.append(f"  b is a root  = {self.b_is_a_root}")
             lines.append(f"  b^2 c = -27  = {self.relation_holds}")
