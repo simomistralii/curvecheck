@@ -113,7 +113,6 @@ def test_version_flag_matches_the_package(outside: Path) -> None:
         ["curves"],
         ["report"],
         ["report", "--json"],
-        ["report", "--markdown"],
         ["report", "P-521", "Curve25519"],
         ["curve", "P-521"],
         ["seed", "P-521"],
@@ -214,12 +213,6 @@ def test_aliases_name_the_same_curve_once(outside: Path) -> None:
     assert run("curve", "edwards25519", cwd=outside).stdout.startswith("Ed25519")
 
 
-def test_markdown_table_has_a_row_per_curve(outside: Path) -> None:
-    lines = run("report", "--markdown", cwd=outside).stdout.strip().splitlines()
-    assert len(lines) == 2 + len(ALL_CURVES)
-    assert [line.split("|")[1].strip() for line in lines[2:]] == ALL_CURVES
-
-
 def test_bound_with_more_outcomes_than_keys_stops_at_the_key(outside: Path) -> None:
     result = run("bound", "P-256", "--outcomes", str(2**400), "--json", cwd=outside)
     data = json.loads(result.stdout)
@@ -240,7 +233,6 @@ def test_bound_with_more_outcomes_than_keys_stops_at_the_key(outside: Path) -> N
         (["bound", "P-521", "--outcomes", "0"], "at least one outcome"),
         (["bound", "P-521", "--outcomes", "-5"], "at least one outcome"),
         (["bound", "P-521", "--outcomes", "many"], "not a whole number"),
-        (["report", "--json", "--markdown"], "not allowed with"),
         (["frobnicate"], "invalid choice"),
         (["curve"], "required"),
     ],

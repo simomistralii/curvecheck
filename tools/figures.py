@@ -305,7 +305,9 @@ def verdict_matrix() -> str:
     """Thirteen criteria by six curves, exactly as ``curvecheck report`` prints them."""
     built = report.build()
     keys = [check.key for check in built.verdicts[0].checks]
-    titles = [report.SHORT[key] for key in keys]
+    # The column headings are the report's own, read off its summary table's header line.
+    titles = built.summary_table().splitlines()[0].split()[1:]
+    assert len(titles) == len(keys)
     cell_w, cell_h, left, top = 62, 40, 150, 96
     width = left + cell_w * len(keys) + 40
     height = top + cell_h * len(built.verdicts) + 70

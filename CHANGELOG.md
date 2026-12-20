@@ -42,7 +42,7 @@ All notable changes to this project are documented here. The format follows
 
 - The cited embedding degrees are now checked for minimality as well: `p^(k/r) != 1 mod n` for
   every prime `r` below a million dividing `k`.
-- `curvecheck --version` and `curvecheck report --markdown`.
+- `curvecheck --version`.
 - End-to-end tests that run every command from outside the checkout, as the module and as the
   console script, with bad input, and again in CI against the built wheel.
 - Generated figures (`tools/figures.py`): an animated banner, the verdict matrix, the attack-cost

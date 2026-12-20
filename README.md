@@ -82,7 +82,7 @@ here proves one safe.
   <img src="docs/assets/verdict-matrix.svg" alt="Verdict matrix: thirteen criteria for six curves. Curve25519 and Ed25519 pass all thirteen; the NIST curves fail rigidity, ladder, completeness and indistinguishability; secp256k1 fails the discriminant, ladder, completeness and indistinguishability; P-521's discriminant is partial." width="100%">
 </p>
 
-<!-- generated: curvecheck report --markdown -->
+<!-- generated from the report's summary table; tests/test_readme.py keeps it current -->
 | curve | field | eqn | base | rho | mov | disc | rigid | ladder | twist | compl | ind | anom | super |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | P-256 | pass | pass | pass | pass | pass | pass | **FAIL** | **FAIL** | pass | **FAIL** | **FAIL** | pass | pass |
@@ -148,7 +148,6 @@ curvecheck is not on PyPI yet. Install it from GitHub:
 ```
 pip install "git+https://github.com/simomistralii/curvecheck"
 curvecheck report                 # the whole evaluation
-curvecheck report --markdown      # the summary table, as above
 curvecheck curve P-521            # one curve, in full
 curvecheck seed P-521             # the seed derivation, step by step
 curvecheck cost P-521             # what the best known attack costs
@@ -216,7 +215,7 @@ src/curvecheck/
   ecdlp.py       the cost of the best known attack (the model from ecdlp-lab)
   criteria.py    the SafeCurves criteria, computed or cited, per curve
   verdict.py     one curve's verdict, in plain words
-  report.py      the whole report, as text, JSON and a Markdown table
+  report.py      the whole report, text and JSON
   claims.py      the P-521 claim, statement by statement
   standards.py   the cited defects in FIPS 186-5 and SP 800-186, checked
   bounds.py      what an m-outcome observation can reveal, and what it buys

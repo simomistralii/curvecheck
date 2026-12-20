@@ -1,9 +1,7 @@
 """The command line: one command per question, and a selftest that answers none of them.
 
-    curvecheck curves                 the six curves, one line each
     curvecheck report                 the whole evaluation, text
     curvecheck report --json          the same, as data
-    curvecheck report --markdown      the summary table, as the README shows it
     curvecheck curve P-521            one curve in full
     curvecheck seed P-521             the seed derivation, step by step
     curvecheck cost P-521             what the best known attack costs
@@ -12,6 +10,7 @@
     curvecheck bound P-521            what an m-outcome observation can reveal
     curvecheck selftest               published answers, checked offline
     curvecheck sources                every cited source, with its URL
+    curvecheck curves                 the six curves, one line each
 
 Everything is offline. Nothing here needs a network, a node or a key.
 """
@@ -48,11 +47,9 @@ def _print_curves() -> int:
     return 0
 
 
-def _print_report(names: list[str], as_json: bool, as_markdown: bool = False) -> int:
+def _print_report(names: list[str], as_json: bool) -> int:
     built = report.build(names or None)
-    if as_markdown:
-        print(built.markdown_table())
-    elif as_json:
+    if as_json:
         print(json.dumps(built.to_dict(), indent=2, sort_keys=False))
     else:
         print(built.format())
@@ -133,11 +130,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     report_cmd = sub.add_parser("report", help="the whole evaluation")
     report_cmd.add_argument("curves", nargs="*", help="limit to these curves")
-    report_format = report_cmd.add_mutually_exclusive_group()
-    report_format.add_argument("--json", action="store_true", help="the same content, as data")
-    report_format.add_argument(
-        "--markdown", action="store_true", help="only the summary table, as Markdown (what the README shows)"
-    )
+    report_cmd.add_argument("--json", action="store_true")
 
     for name, help_text in (("curve", "one curve in full"), ("seed", "the seed derivation"),
                             ("cost", "the cost of the best known attack")):
@@ -186,7 +179,7 @@ def _main(argv: list[str] | None = None) -> int:
         if args.command == "curves":
             return _print_curves()
         if args.command == "report":
-            return _print_report(args.curves, args.json, args.markdown)
+            return _print_report(args.curves, args.json)
         if args.command == "curve":
             return _print_curve(args.curve, args.json)
         if args.command == "seed":

@@ -36,12 +36,24 @@ def _console_blocks() -> list[tuple[list[str], str]]:
     return blocks
 
 
+def _markdown_table() -> str:
+    """The report's summary table as Markdown, failures in bold, as the README shows it."""
+    built = report.build()
+    rows = [line.split() for line in built.summary_table().splitlines()]
+    header, body = rows[0], rows[2:]
+    lines = ["| " + " | ".join(header) + " |", "| " + " | ".join("---" for _ in header) + " |"]
+    for row in body:
+        cells = [row[0], *(f"**{cell}**" if cell == "FAIL" else cell for cell in row[1:])]
+        lines.append("| " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
 def test_the_summary_table_is_the_reports_own() -> None:
     match = re.search(
-        r"<!-- generated: curvecheck report --markdown -->\n(.*?)\n<!-- end generated -->", README, re.S
+        r"<!-- generated from the report's summary table[^>]*-->\n(.*?)\n<!-- end generated -->", README, re.S
     )
     assert match, "the generated table markers are missing"
-    assert match.group(1) == report.build().markdown_table(), "run: curvecheck report --markdown"
+    assert match.group(1) == _markdown_table()
 
 
 def test_console_blocks_are_real_output() -> None:
