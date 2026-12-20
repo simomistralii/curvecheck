@@ -13,9 +13,15 @@ passes, a criterion that is computed incorrectly, a cited value that does not ma
 please open an issue. That is the most serious kind of bug this project can have, because a
 reader may act on it.
 
+If the bug has a security consequence of its own and should not be public before it is fixed,
+use GitHub's private vulnerability reporting instead: the **Security** tab of this repository,
+then **Report a vulnerability**, or, if that button is not shown, email **iamsimoka@gmail.com**
+with the subject `[security] curvecheck`. The
+[shared security policy](https://github.com/simomistralii/.github/blob/main/SECURITY.md) says what happens next.
+
 If you believe you have found an actual weakness in one of the curves, this is not the place to
-report it: tell the curve's standards body, the vendor, or a coordination centre. This lab has
-no way to keep such a report confidential, and publishing it here first would be harmful.
+report it: tell the curve's standards body, the vendor, or a coordination centre. This lab cannot
+coordinate a fix with them, and publishing it here first would be harmful.
 
 ## Supported versions
 
