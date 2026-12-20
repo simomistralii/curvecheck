@@ -143,10 +143,10 @@ P-521: 34905 outcomes reveal at most 15.09 bits; rho cost falls from 2^260.3 to 
 
 ## Install and run
 
-curvecheck is not on PyPI yet. Install it from GitHub:
+curvecheck is on PyPI:
 
 ```
-pip install "git+https://github.com/simomistralii/curvecheck"
+pip install curvecheck
 curvecheck report                 # the whole evaluation
 curvecheck report --format markdown  # the verdict table as Markdown
 curvecheck curve P-521            # one curve, in full
