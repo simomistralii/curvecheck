@@ -47,10 +47,12 @@ def _print_curves() -> int:
     return 0
 
 
-def _print_report(names: list[str], as_json: bool) -> int:
+def _print_report(names: list[str], as_json: bool, output_format: str) -> int:
     built = report.build(names or None)
     if as_json:
         print(json.dumps(built.to_dict(), indent=2, sort_keys=False))
+    elif output_format == "markdown":
+        print(built.markdown_table())
     else:
         print(built.format())
     return 0
@@ -130,6 +132,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     report_cmd = sub.add_parser("report", help="the whole evaluation")
     report_cmd.add_argument("curves", nargs="*", help="limit to these curves")
+    report_cmd.add_argument(
+        "--format", choices=("text", "markdown"), default="text", help="table format"
+    )
     report_cmd.add_argument("--json", action="store_true")
 
     for name, help_text in (("curve", "one curve in full"), ("seed", "the seed derivation"),
@@ -187,7 +192,7 @@ def _main(argv: list[str] | None = None) -> int:
         if args.command == "curves":
             return _print_curves()
         if args.command == "report":
-            return _print_report(args.curves, args.json)
+            return _print_report(args.curves, args.json, args.format)
         if args.command == "curve":
             return _print_curve(args.curve, args.json)
         if args.command == "seed":

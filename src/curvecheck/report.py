@@ -21,6 +21,24 @@ HEADER = (
     "Nothing here breaks a curve, and nothing here proves one safe."
 )
 
+CHECK_SHORT = {
+    "field": "field",
+    "equation": "eqn",
+    "base": "base",
+    "rho": "rho",
+    "transfer": "mov",
+    "disc": "disc",
+    "rigid": "rigid",
+    "ladder": "ladder",
+    "twist": "twist",
+    "complete": "compl",
+    "ind": "ind",
+    "anomalous": "anom",
+    "supersingular": "super",
+}
+
+STATUS_MARK = {criteria.PASS: "pass", criteria.FAIL: "FAIL", criteria.PARTIAL: "part"}
+
 
 @dataclass(frozen=True)
 class Report:
@@ -39,35 +57,29 @@ class Report:
 
     def summary_table(self) -> str:
         keys = [check.key for check in self.verdicts[0].checks]
-        short = {
-            "field": "field",
-            "equation": "eqn",
-            "base": "base",
-            "rho": "rho",
-            "transfer": "mov",
-            "disc": "disc",
-            "rigid": "rigid",
-            "ladder": "ladder",
-            "twist": "twist",
-            "complete": "compl",
-            "ind": "ind",
-            "anomalous": "anom",
-            "supersingular": "super",
-        }
         width = max(len(item.curve) for item in self.verdicts) + 1
-        head = "curve".ljust(width) + "  ".join(short[key].rjust(7) for key in keys)
+        head = "curve".ljust(width) + "  ".join(CHECK_SHORT[key].rjust(7) for key in keys)
         lines = [head, "-" * len(head)]
         for item in self.verdicts:
             by_key = {check.key: check for check in item.checks}
             cells = []
             for key in keys:
                 check = by_key[key]
-                mark = {criteria.PASS: "pass", criteria.FAIL: "FAIL", criteria.PARTIAL: "part"}[
-                    check.status
-                ]
+                mark = STATUS_MARK[check.status]
                 cells.append(mark.rjust(7))
             lines.append(item.curve.ljust(width) + "  ".join(cells))
         return "\n".join(lines)
+
+    def markdown_table(self) -> str:
+        keys = [check.key for check in self.verdicts[0].checks]
+        header = "| curve | " + " | ".join(CHECK_SHORT[key] for key in keys) + " |"
+        divider = "| --- | " + " | ".join("---" for _ in keys) + " |"
+        rows = []
+        for item in self.verdicts:
+            by_key = {check.key: check for check in item.checks}
+            cells = [STATUS_MARK[by_key[key].status] for key in keys]
+            rows.append(f"| {item.curve} | " + " | ".join(cells) + " |")
+        return "\n".join([header, divider, *rows])
 
     def format(self) -> str:
         parts = [HEADER, "", self.summary_table(), ""]
