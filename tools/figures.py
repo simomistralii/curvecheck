@@ -200,7 +200,7 @@ def banner() -> str:
 
     # Verdict chips: passes out of thirteen, per curve, from the report.
     out.append(f'<g font-family="{MONO}">')
-    chip_w, chip_gap = 124, 10
+    chip_w, chip_gap = 132, 8
     for index, item in enumerate(built.verdicts):
         left = 48 + index * (chip_w + chip_gap)
         passes, fails, partial = len(item.passes), len(item.fails), len(item.partials)
@@ -213,7 +213,7 @@ def banner() -> str:
         )
         out.append(_text(left + 10, 285, item.curve, size=11, fill=INK_2))
         detail = f"{passes}/{len(item.checks)} pass" + (f" · {partial} part" if partial else "")
-        out.append(_text(left + 10, 301, detail, size=12, fill=colour, font_weight="700"))
+        out.append(_text(left + 10, 301, detail, size=11, fill=colour, font_weight="700"))
     out.append("</g>")
 
     # The curve: y^2 = x^3 - 3x + 3 over the reals, with a chord adding P and Q.
@@ -285,9 +285,19 @@ def banner() -> str:
         )
     out.append(
         _text(
-            ox,
-            328,
-            "y² = x³ − 3x + 3 over the reals: the shape. The lab works over F_p.",
+            1023,
+            316,
+            "y² = x³ − 3x + 3 over the reals,",
+            size=11,
+            fill=INK_3,
+            text_anchor="middle",
+        )
+    )
+    out.append(
+        _text(
+            1023,
+            330,
+            "the lab works over F_p.",
             size=11,
             fill=INK_3,
             text_anchor="middle",

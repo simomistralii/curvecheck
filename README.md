@@ -53,7 +53,7 @@ P-256: seed c49d360886e704936a6678e1139d26b7819f7e90
 | **Criteria** | thirteen per curve, each marked *computed* or *cited*, after SafeCurves |
 | **Referee** | the constants FIPS 186-4, SEC 2, RFC 7748 and RFC 8032 print, and SafeCurves' published invariants |
 | **Dependencies** | none: primality, square roots, factoring and point arithmetic are written out in two modules of under 400 lines |
-| **Runs on** | Python 3.10 to 3.13, offline, in about a second |
+| **Runs on** | Python 3.10 to 3.13, offline; the full report takes about 1.3 s |
 
 ## Why this exists
 
@@ -148,6 +148,7 @@ curvecheck is not on PyPI yet. Install it from GitHub:
 ```
 pip install "git+https://github.com/simomistralii/curvecheck"
 curvecheck report                 # the whole evaluation
+curvecheck report --format markdown  # the verdict table as Markdown
 curvecheck curve P-521            # one curve, in full
 curvecheck seed P-521             # the seed derivation, step by step
 curvecheck cost P-521             # what the best known attack costs
@@ -159,7 +160,7 @@ curvecheck sources                # every cited source, with its URL
 curvecheck curves                 # the six curves, one line each
 ```
 
-`report`, `curve`, `seed`, `cost`, `claim`, `errata` and `bound` also print JSON with `--json`. Curves can be named by alias
+`report`, `curve`, `seed`, `cost`, `claim`, `errata` and `bound` also print JSON with `--json`, and `report` prints a Markdown table with `--format markdown`. Curves can be named by alias
 (`secp256r1`, `p256`, `edwards25519`), in any case.
 
 Or from a checkout, with no install:

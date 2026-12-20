@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.1] - 2026-12-20
 
 ### Fixed
 
@@ -43,12 +43,21 @@ All notable changes to this project are documented here. The format follows
 - The cited embedding degrees are now checked for minimality as well: `p^(k/r) != 1 mod n` for
   every prime `r` below a million dividing `k`.
 - `curvecheck --version`.
+- `curvecheck report --format markdown` prints the verdict table as a Markdown table (contributed
+  in #9 by HarshavardhanreddyR).
+- A test that flipping one bit of `b` breaks the seed derivation and the `b^2 c = -27` invariant
+  (contributed in #8 by Divyanshgupta2580).
 - End-to-end tests that run every command from outside the checkout, as the module and as the
   console script, with bad input, and again in CI against the built wheel.
 - Generated figures (`tools/figures.py`): an animated banner, the verdict matrix, the attack-cost
   chart and the P-521 seed derivation, each drawn from the code and checked for staleness.
 - README tests: the summary table, the console blocks and the counts must match the code.
 - CodeQL, Dependabot, issue and pull request templates.
+
+### Changed
+
+- The README's timing claim is the measured number, not a rounded one, and the banner figure is
+  laid out so the P-521 chip and the curve caption are not clipped.
 
 ## [0.1.0] - 2026-12-20
 

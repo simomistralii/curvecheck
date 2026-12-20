@@ -50,24 +50,24 @@
 <text x="812" y="217" font-size="26" fill="#22c79a" text-anchor="middle" filter="url(#glow)">✓</text>
 </g>
 <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
-<rect class="late" style="animation-delay:0.00s" x="48" y="270" width="124" height="38" rx="9" fill="#0c1428" stroke="#f3b13b" stroke-width="1.2"/>
+<rect class="late" style="animation-delay:0.00s" x="48" y="270" width="132" height="38" rx="9" fill="#0c1428" stroke="#f3b13b" stroke-width="1.2"/>
 <text x="58" y="285" font-size="11" fill="#9aa8c7">P-256</text>
-<text x="58" y="301" font-size="12" fill="#f3b13b" font-weight="700">9/13 pass</text>
-<rect class="late" style="animation-delay:0.25s" x="182" y="270" width="124" height="38" rx="9" fill="#0c1428" stroke="#f3b13b" stroke-width="1.2"/>
-<text x="192" y="285" font-size="11" fill="#9aa8c7">P-384</text>
-<text x="192" y="301" font-size="12" fill="#f3b13b" font-weight="700">9/13 pass</text>
-<rect class="late" style="animation-delay:0.50s" x="316" y="270" width="124" height="38" rx="9" fill="#0c1428" stroke="#f3b13b" stroke-width="1.2"/>
-<text x="326" y="285" font-size="11" fill="#9aa8c7">P-521</text>
-<text x="326" y="301" font-size="12" fill="#f3b13b" font-weight="700">8/13 pass · 1 part</text>
-<rect class="late" style="animation-delay:0.75s" x="450" y="270" width="124" height="38" rx="9" fill="#0c1428" stroke="#f3b13b" stroke-width="1.2"/>
-<text x="460" y="285" font-size="11" fill="#9aa8c7">secp256k1</text>
-<text x="460" y="301" font-size="12" fill="#f3b13b" font-weight="700">9/13 pass</text>
-<rect class="late" style="animation-delay:1.00s" x="584" y="270" width="124" height="38" rx="9" fill="#0c1428" stroke="#22c79a" stroke-width="1.2"/>
-<text x="594" y="285" font-size="11" fill="#9aa8c7">Curve25519</text>
-<text x="594" y="301" font-size="12" fill="#22c79a" font-weight="700">13/13 pass</text>
-<rect class="late" style="animation-delay:1.25s" x="718" y="270" width="124" height="38" rx="9" fill="#0c1428" stroke="#22c79a" stroke-width="1.2"/>
-<text x="728" y="285" font-size="11" fill="#9aa8c7">Ed25519</text>
-<text x="728" y="301" font-size="12" fill="#22c79a" font-weight="700">13/13 pass</text>
+<text x="58" y="301" font-size="11" fill="#f3b13b" font-weight="700">9/13 pass</text>
+<rect class="late" style="animation-delay:0.25s" x="188" y="270" width="132" height="38" rx="9" fill="#0c1428" stroke="#f3b13b" stroke-width="1.2"/>
+<text x="198" y="285" font-size="11" fill="#9aa8c7">P-384</text>
+<text x="198" y="301" font-size="11" fill="#f3b13b" font-weight="700">9/13 pass</text>
+<rect class="late" style="animation-delay:0.50s" x="328" y="270" width="132" height="38" rx="9" fill="#0c1428" stroke="#f3b13b" stroke-width="1.2"/>
+<text x="338" y="285" font-size="11" fill="#9aa8c7">P-521</text>
+<text x="338" y="301" font-size="11" fill="#f3b13b" font-weight="700">8/13 pass · 1 part</text>
+<rect class="late" style="animation-delay:0.75s" x="468" y="270" width="132" height="38" rx="9" fill="#0c1428" stroke="#f3b13b" stroke-width="1.2"/>
+<text x="478" y="285" font-size="11" fill="#9aa8c7">secp256k1</text>
+<text x="478" y="301" font-size="11" fill="#f3b13b" font-weight="700">9/13 pass</text>
+<rect class="late" style="animation-delay:1.00s" x="608" y="270" width="132" height="38" rx="9" fill="#0c1428" stroke="#22c79a" stroke-width="1.2"/>
+<text x="618" y="285" font-size="11" fill="#9aa8c7">Curve25519</text>
+<text x="618" y="301" font-size="11" fill="#22c79a" font-weight="700">13/13 pass</text>
+<rect class="late" style="animation-delay:1.25s" x="748" y="270" width="132" height="38" rx="9" fill="#0c1428" stroke="#22c79a" stroke-width="1.2"/>
+<text x="758" y="285" font-size="11" fill="#9aa8c7">Ed25519</text>
+<text x="758" y="301" font-size="11" fill="#22c79a" font-weight="700">13/13 pass</text>
 </g>
 <line x1="894.2" y1="190.0" x2="1124.2" y2="190.0" stroke="#5f6f93" stroke-width="1"/>
 <line x1="1000.0" y1="42.8" x2="1000.0" y2="337.2" stroke="#5f6f93" stroke-width="1"/>
@@ -83,6 +83,7 @@
 <text x="1056" y="136" font-size="13" fill="#3ad1e6" font-weight="700" class="late">Q</text>
 <circle class="late" style="animation-delay:0.9s" cx="1017.6" cy="253.6" r="5.5" fill="#9b7bff" filter="url(#glow)"/>
 <text x="1027.57" y="271.57" font-size="13" fill="#9b7bff" font-weight="700" class="late">P+Q</text>
-<text x="1000" y="328" font-size="11" fill="#5f6f93" text-anchor="middle">y² = x³ − 3x + 3 over the reals: the shape. The lab works over F_p.</text>
+<text x="1023" y="316" font-size="11" fill="#5f6f93" text-anchor="middle">y² = x³ − 3x + 3 over the reals,</text>
+<text x="1023" y="330" font-size="11" fill="#5f6f93" text-anchor="middle">the lab works over F_p.</text>
 </g>
 </svg>

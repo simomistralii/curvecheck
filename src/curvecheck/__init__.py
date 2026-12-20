@@ -17,7 +17,7 @@ from .curves import CURVES, ORDER, Curve, resolve
 from .report import Report
 from .verdict import Verdict
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "CURVES",
