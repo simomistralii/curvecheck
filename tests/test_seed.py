@@ -71,3 +71,18 @@ def test_formatting_names_the_verdict() -> None:
     text = seed.check(P521).format()
     assert "the coefficients follow from the seed" in text
     assert P521.seed is not None and f"{P521.seed:040x}" in text
+
+
+def test_flipping_one_bit_of_b_fails_derivation_and_invariant() -> None:
+    from dataclasses import replace
+
+    tampered = replace(P256, b=P256.b ^ 1)
+    result = seed.check(tampered)
+    assert result.applicable is True
+    assert result.c_matches is True
+    assert result.b_is_a_root is False
+    assert result.relation_holds is False
+    assert result.derives is False
+    assert result.b_roots is not None
+    assert tampered.b not in result.b_roots
+    assert (tampered.b * tampered.b * (tampered.c_published or 0)) % tampered.p != (-27) % tampered.p
