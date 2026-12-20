@@ -2,6 +2,7 @@
 
     curvecheck report                 the whole evaluation, text
     curvecheck report --json          the same, as data
+    curvecheck report --format markdown  the verdict table as Markdown
     curvecheck curve P-521            one curve in full
     curvecheck seed P-521             the seed derivation, step by step
     curvecheck cost P-521             what the best known attack costs
@@ -47,10 +48,14 @@ def _print_curves() -> int:
     return 0
 
 
-def _print_report(names: list[str], as_json: bool) -> int:
+def _print_report(
+    names: list[str], as_json: bool, output_format: str = "text"
+) -> int:
     built = report.build(names or None)
     if as_json:
         print(json.dumps(built.to_dict(), indent=2, sort_keys=False))
+    elif output_format == "markdown":
+        print(built.summary_table(markdown=True))
     else:
         print(built.format())
     return 0
@@ -130,7 +135,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     report_cmd = sub.add_parser("report", help="the whole evaluation")
     report_cmd.add_argument("curves", nargs="*", help="limit to these curves")
-    report_cmd.add_argument("--json", action="store_true")
+    report_format = report_cmd.add_mutually_exclusive_group()
+    report_format.add_argument("--json", action="store_true")
+    report_format.add_argument(
+        "--format", choices=("text", "markdown"), default="text",
+        help="report output format",
+    )
 
     for name, help_text in (("curve", "one curve in full"), ("seed", "the seed derivation"),
                             ("cost", "the cost of the best known attack")):
@@ -187,7 +197,7 @@ def _main(argv: list[str] | None = None) -> int:
         if args.command == "curves":
             return _print_curves()
         if args.command == "report":
-            return _print_report(args.curves, args.json)
+            return _print_report(args.curves, args.json, args.format)
         if args.command == "curve":
             return _print_curve(args.curve, args.json)
         if args.command == "seed":

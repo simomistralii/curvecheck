@@ -37,7 +37,7 @@ class Report:
             ],
         }
 
-    def summary_table(self) -> str:
+    def summary_table(self, *, markdown: bool = False) -> str:
         keys = [check.key for check in self.verdicts[0].checks]
         short = {
             "field": "field",
@@ -54,6 +54,23 @@ class Report:
             "anomalous": "anom",
             "supersingular": "super",
         }
+        if markdown:
+            headers = ["curve", *(short[key] for key in keys)]
+            lines = [
+                "| " + " | ".join(headers) + " |",
+                "| " + " | ".join(["---"] * len(headers)) + " |",
+            ]
+            for item in self.verdicts:
+                by_key = {check.key: check for check in item.checks}
+                marks = {
+                    criteria.PASS: "pass",
+                    criteria.FAIL: "**FAIL**",
+                    criteria.PARTIAL: "part",
+                }
+                cells = [item.curve, *(marks[by_key[key].status] for key in keys)]
+                lines.append("| " + " | ".join(cells) + " |")
+            return "\n".join(lines)
+
         width = max(len(item.curve) for item in self.verdicts) + 1
         head = "curve".ljust(width) + "  ".join(short[key].rjust(7) for key in keys)
         lines = [head, "-" * len(head)]

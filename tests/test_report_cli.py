@@ -26,6 +26,25 @@ def test_summary_table_has_a_row_per_curve() -> None:
         assert name in table
 
 
+def test_markdown_report_has_header_and_row_per_curve(capsys) -> None:
+    assert main(["report", "--format", "markdown"]) == 0
+    lines = capsys.readouterr().out.strip().splitlines()
+
+    assert lines[0] == (
+        "| curve | field | eqn | base | rho | mov | disc | rigid | "
+        "ladder | twist | compl | ind | anom | super |"
+    )
+    assert lines[1] == "| " + " | ".join(["---"] * 14) + " |"
+
+    rows = [line.strip("|").split("|") for line in lines[2:]]
+    assert [row[0].strip() for row in rows] == [
+        "P-256", "P-384", "P-521", "secp256k1", "Curve25519", "Ed25519"
+    ]
+    assert all(len(row) == 14 for row in rows)
+    assert "**FAIL**" in lines[2]
+    assert "part" in lines[4]
+
+
 def test_json_shape() -> None:
     data = report.build(["P-521"]).to_dict()
     assert len(data["curves"]) == 1
