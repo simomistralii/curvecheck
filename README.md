@@ -76,6 +76,12 @@ claim is the whole point. See [`docs/p521-claim.md`](docs/p521-claim.md) and
 computed, cites what cannot, and says which is which. Nothing here breaks a curve, and nothing
 here proves one safe.
 
+**What it does, and does not do.** It re-derives each curve's parameters from its published seed,
+scores them against the SafeCurves criteria, and prints what the best known attack on each curve
+would cost in group operations (2^125 to 2^260 at these sizes). It ships no attack: no key is
+recovered at any real size, and a strong verdict means no published attack in that cost model
+beats the generic bound, not that the curve is proven safe.
+
 ## What it finds
 
 <p align="center">
@@ -143,10 +149,10 @@ P-521: 34905 outcomes reveal at most 15.09 bits; rho cost falls from 2^260.3 to 
 
 ## Install and run
 
-curvecheck is not on PyPI yet. Install it from GitHub:
+curvecheck is on PyPI:
 
 ```
-pip install "git+https://github.com/simomistralii/curvecheck"
+pip install curvecheck
 curvecheck report                 # the whole evaluation
 curvecheck report --format markdown  # the verdict table as Markdown
 curvecheck curve P-521            # one curve, in full
