@@ -8,11 +8,14 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
+import os
 import re
 import shlex
+import urllib.request
 from pathlib import Path
 
-from curvecheck import report, selftest
+from curvecheck import __version__, report, selftest
 from curvecheck.cli import build_parser, main
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,9 +97,30 @@ def test_the_dependency_claim_holds() -> None:
     assert "dependencies = []" in pyproject
 
 
-def test_the_install_line_does_not_promise_pypi() -> None:
-    assert "pip install curvecheck\n" not in README
-    assert 'pip install "git+https://github.com/simomistralii/curvecheck"' in README
+def test_the_install_line_matches_how_the_package_is_published() -> None:
+    """The README may promise a PyPI install only while the package really is on PyPI.
+
+    The earlier version of this test hardcoded "not on PyPI" and went stale the day
+    curvecheck was published. What has to hold is the link between the two: a
+    `pip install` line needs a release workflow that uploads to PyPI, and the name it
+    installs has to be the name pyproject declares. Set CURVECHECK_CHECK_PYPI=1 to
+    ask the index itself; the rest holds offline.
+    """
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    name = re.search(r'^name = "([^"]+)"', pyproject, re.M)
+    assert name is not None
+    promises_pypi = re.search(rf"^pip install {re.escape(name.group(1))}$", README, re.M) is not None
+    from_git = 'pip install "git+https://github.com/simomistralii/curvecheck"' in README
+    assert promises_pypi != from_git, "the README shows one install line: PyPI or git, not both"
+    if not promises_pypi:
+        return
+    workflow = ROOT / ".github" / "workflows" / "release.yml"
+    assert workflow.exists(), "a PyPI install line needs a release workflow that uploads to PyPI"
+    assert "twine upload" in workflow.read_text(encoding="utf-8")
+    if os.environ.get("CURVECHECK_CHECK_PYPI") == "1":
+        with urllib.request.urlopen(f"https://pypi.org/pypi/{name.group(1)}/json", timeout=10) as response:
+            releases = json.load(response)["releases"]
+        assert __version__ in releases, f"{name.group(1)} {__version__} is not on the index"
 
 
 def test_relative_links_resolve() -> None:
